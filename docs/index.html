@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus ChatRank — Bedrock Edition Chat Rank Suite</title>
+
+  <!-- Google Fonts: Inter for UI & JetBrains Mono for Minecraft patterns and chat preview -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            nexus: {
+              bg: '#0d0d18',
+              sidebar: '#11111f',
+              card: '#171728',
+              elevated: '#1e1e34',
+              border: '#2a2a45',
+              purple: '#8b5cf6',
+              violet: '#7c3aed',
+              emerald: '#22c55e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Dark Theme & Smooth Scrolling */
+    html, body {
+      background-color: #0d0d18;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom Subtle Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0d18;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a2a45;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8b5cf6;
+    }
+
+    /* Pure Dark-Purple to Violet Hero Gradient (No islands, characters, or trees) */
+    .nexus-hero-banner {
+      background:
+        radial-gradient(circle at 82% 22%, rgba(192, 132, 252, 0.30) 0%, transparent 48%),
+        radial-gradient(circle at 18% 85%, rgba(91, 33, 182, 0.45) 0%, transparent 55%),
+        linear-gradient(135deg, #240c4e 0%, #4c1d95 50%, #6d28d9 100%);
+      box-shadow: 0 20px 50px -15px rgba(124, 58, 237, 0.36);
+    }
+
+    /* Luminous Purple Title Styling */
+    .nexus-luminous-title {
+      background: linear-gradient(135deg, #e9d5ff 0%, #c084fc 50%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(192, 132, 252, 0.45));
+    }
+
+    /* Darkened Minecraft Grass Block & Twilight Sky SVG Backdrop */
+    .mc-preview-backdrop {
+      background-color: #0b111a;
+      background-image:
+        linear-gradient(to bottom, rgba(11, 15, 28, 0.60) 0%, rgba(13, 13, 24, 0.46) 56%, rgba(10, 14, 10, 0.72) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='36' fill='%23111827'/%3E%3Crect x='8' y='6' width='2' height='2' fill='%2338bdf8' opacity='0.35'/%3E%3Crect x='44' y='12' width='2' height='2' fill='%23c084fc' opacity='0.4'/%3E%3Crect x='26' y='20' width='2' height='2' fill='%23e2e8f0' opacity='0.25'/%3E%3Crect y='36' width='64' height='8' fill='%23234d20'/%3E%3Crect x='0' y='36' width='16' height='4' fill='%232e692a'/%3E%3Crect x='32' y='36' width='16' height='4' fill='%232e692a'/%3E%3Crect x='16' y='40' width='16' height='4' fill='%231b3b19'/%3E%3Crect x='48' y='40' width='16' height='4' fill='%231b3b19'/%3E%3Crect y='44' width='64' height='20' fill='%23332218'/%3E%3Crect x='8' y='48' width='8' height='4' fill='%23261911'/%3E%3Crect x='40' y='52' width='12' height='4' fill='%233f2b1f'/%3E%3Crect x='20' y='56' width='8' height='4' fill='%23261911'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: bottom center;
+      background-size: 96px 96px;
+    }
+
+    /* Authentic Minecraft Chat Shadow */
+    .mc-chat-shadow {
+      text-shadow: 1.5px 1.5px 0px rgba(0, 0, 0, 0.90);
+    }
+
+    /* Animated Custom Range Slider */
+    input[type="range"].nexus-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 9999px;
+      background: #23233b;
+      outline: none;
+      transition: background 0.25s ease;
+    }
+
+    input[type="range"].nexus-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+      border: 2px solid #f8fafc;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.75);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    input[type="range"].nexus-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+      box-shadow: 0 0 20px rgba(167, 139, 250, 0.95);
+    }
+
+    input[type="range"].nexus-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+      border: 2px solid #f8fafc;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.75);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    /* Smooth View Transition */
+    .view-transition {
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row bg-nexus-bg text-slate-100 antialiased selection:bg-purple-500/40 selection:text-white">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-30 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+  <!-- Left Slidebar -->
+  <aside id="leftSidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-nexus-sidebar border-r border-nexus-border flex flex-col transition-transform duration-300 ease-out -translate-x-full lg:translate-x-0">
+    <div class="p-4 pt-6 flex-1">
+      <!-- Mobile Drawer Close Button Only -->
+      <div class="flex items-center justify-end lg:hidden mb-4">
+        <button type="button" onclick="toggleMobileSidebar(false)" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-nexus-elevated transition-colors" aria-label="Close navigation menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Navigation</p>
+
+      <!-- Navigation Links -->
+      <nav class="space-y-1.5" aria-label="Sidebar Navigation">
+        <!-- Main Page Tab -->
+        <button type="button" id="navMainPage" onclick="switchPage('main')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all duration-200 bg-purple-600/20 text-white border border-purple-500/40 shadow-sm">
+          <svg class="w-4 h-4 text-purple-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Main Page</span>
+        </button>
+
+        <!-- Wiki External Link -->
+        <!-- TODO: Replace with your GitHub Wiki URL -->
+        <a id="navWiki" href="https://github.com/jasonlaubb/Nexus-Chatrank/wiki" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-nexus-elevated border border-transparent transition-all duration-200">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Wiki</span>
+          </span>
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        </a>
+
+        <!-- Rank Maker Tab -->
+        <button type="button" id="navRankMaker" onclick="switchPage('maker')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-nexus-elevated border border-transparent transition-all duration-200">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 text-purple-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <span>Rank Maker</span>
+          </span>
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Studio</span>
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-20 h-16 px-4 sm:px-8 bg-nexus-bg/85 backdrop-blur-md border-b border-nexus-border flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Mobile Sidebar Trigger -->
+        <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-nexus-card border border-nexus-border text-slate-300 hover:text-white hover:border-purple-500/50 transition-colors" aria-label="Open navigation menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <!-- Dynamic Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm truncate">
+          <span class="text-slate-400 font-medium">Nexus</span>
+          <span class="text-slate-600">/</span>
+          <span class="text-purple-400 font-semibold">ChatRank</span>
+          <span class="text-slate-600">/</span>
+          <span id="headerBreadcrumbCurrent" class="text-white font-semibold truncate">Main Page</span>
+        </nav>
+      </div>
+    </header>
+
+    <!-- View Container -->
+    <main class="flex-1 px-4 sm:px-8 py-6 sm:py-8 max-w-6xl w-full mx-auto">
+
+      <!-- ========================================================= -->
+      <!-- PAGE 1: MAIN PAGE                                         -->
+      <!-- ========================================================= -->
+      <section id="mainPageView" class="view-transition space-y-8">
+
+        <!-- Pure Dark-Purple to Violet Hero Banner -->
+        <div class="nexus-hero-banner rounded-3xl p-7 sm:p-12 border border-purple-400/25 relative overflow-hidden">
+          <div class="max-w-3xl space-y-5">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight nexus-luminous-title">
+              Nexus ChatRank
+            </h1>
+
+            <p class="text-base sm:text-lg text-purple-100/90 font-normal leading-relaxed">
+              Easy-setup chatrank solution for Minecraft bedrock, start from /chatrank_help
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="pt-2 flex flex-wrap items-center gap-3.5">
+              <!-- CurseForge Button -->
+              <a href="https://www.curseforge.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-white text-slate-950 hover:bg-purple-50 font-semibold text-sm shadow-lg shadow-black/25 transition-all duration-200 hover:-translate-y-0.5">
+                <!-- Crisp Inline CurseForge SVG Icon -->
+                <svg class="w-5 h-5 text-[#f16436]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.326 9.214S23.22 8.44 24 6.182h-7.506V4.4H3.435l1.39 2.388H0c.782 2.257 5.675 3.032 5.675 3.032l2.144 3.432-1.884 4.197h12.13l-1.883-4.197 2.144-4.038zm-4.132 6.082H9.806l.988-2.203-1.462-2.34h5.336l-1.462 2.34.988 2.203z" />
+                </svg>
+                <span>Download from CurseForge</span>
+              </a>
+
+              <!-- Discord Button -->
+              <a href="https://discord.gg/PWCcRZQDPf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[#171728]/90 hover:bg-[#1e1e34] text-white border border-white/20 font-semibold text-sm shadow-lg shadow-black/25 transition-all duration-200 hover:-translate-y-0.5">
+                <!-- Crisp Inline Discord SVG Icon -->
+                <svg class="w-5 h-5 text-[#8ea1e1]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
+                </svg>
+                <span>Join our Discord server</span>
+              </a>
+
+              <!-- Learn about Nexus V2 Purple Button -->
+              <a href="https://dash.nexusv2.stream" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-violet-500 hover:from-purple-500 hover:to-violet-400 text-white border border-purple-300/35 font-semibold text-sm shadow-lg shadow-purple-950/50 transition-all duration-200 hover:-translate-y-0.5">
+                <span class="w-5 h-5 rounded-md bg-white/20 border border-white/30 flex items-center justify-center font-extrabold text-xs text-white leading-none" aria-hidden="true">N</span>
+                <span>Learn about Nexus V2</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Card Feature Grid (#171728 cards) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Feature Card 1: Rank with priority -->
+          <div class="p-6 rounded-2xl bg-nexus-card border border-nexus-border hover:border-purple-500/45 transition-all duration-200 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+              </svg>
+            </div>
+            <h2 class="text-base font-bold text-white">Rank with priority</h2>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Allow admin to assign multiple chat rank on a player with priority.
+            </p>
+          </div>
+
+          <!-- Feature Card 2: Live Scoreboard Placeholders -->
+          <div class="p-6 rounded-2xl bg-nexus-card border border-nexus-border hover:border-purple-500/45 transition-all duration-200 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <h2 class="text-base font-bold text-white">Live Scoreboard Placeholders</h2>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Allow you to insert scoreboard data like levels, kills or coins to the chat message.
+            </p>
+          </div>
+
+          <!-- Feature Card 3: Online Rank Maker -->
+          <div class="p-6 rounded-2xl bg-nexus-card border border-nexus-border hover:border-purple-500/45 transition-all duration-200 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </div>
+            <h2 class="text-base font-bold text-white">Online Rank Maker</h2>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Design visually in the Rank Maker, copy the generated import command, and paste it in-game to apply immediately.
+            </p>
+          </div>
+
+          <!-- Feature Card 4: Easy to setup -->
+          <div class="p-6 rounded-2xl bg-nexus-card border border-nexus-border hover:border-purple-500/45 transition-all duration-200 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h2 class="text-base font-bold text-white">Easy to setup</h2>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Just by running a single chat command, your rank system is already working.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Studio Launch Banner -->
+        <div class="p-6 rounded-2xl bg-nexus-card border border-nexus-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h3 class="text-base font-bold text-white">Ready to design your server's chat layout?</h3>
+            <p class="text-sm text-slate-400">Open the interactive Rank Maker to customize colors, ranks, scoreboards, and export your import command.</p>
+          </div>
+          <button type="button" onclick="switchPage('maker')" class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nexus-violet hover:bg-nexus-purple text-white font-semibold text-sm shadow-md shadow-purple-950/50 transition-all">
+            <span>Open Rank Maker</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PAGE 2: RANK MAKER                                        -->
+      <!-- ========================================================= -->
+      <section id="rankMakerView" class="view-transition hidden space-y-6">
+
+        <!-- 1. LIVE BEDROCK CHAT PREVIEW -->
+        <div class="rounded-2xl bg-nexus-card border border-nexus-border overflow-hidden shadow-xl">
+          <div class="px-5 py-3.5 border-b border-nexus-border flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-nexus-emerald animate-pulse"></span>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Live Bedrock Chat Preview</h2>
+          </div>
+
+          <!-- Darkened Minecraft Grass Block & Twilight Sky SVG Backdrop -->
+          <div class="mc-preview-backdrop p-5 sm:p-8 min-h-[155px] flex flex-col justify-center">
+            <div class="w-full max-w-4xl bg-black/70 border border-white/10 rounded-xl px-4 py-3.5 backdrop-blur-[2px]">
+              <div id="liveChatOutput" class="font-mono text-sm sm:text-base leading-relaxed break-words mc-chat-shadow text-white"></div>
+            </div>
+          </div>
+
+          <!-- Compact Preview Sandbox Controls -->
+          <div class="px-5 py-4 bg-nexus-elevated/60 border-t border-nexus-border grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <div class="lg:col-span-3 space-y-1.5">
+              <label for="previewPlayerInput" class="block text-xs font-medium text-slate-400">Test Player Name</label>
+              <input id="previewPlayerInput" type="text" value="jasonlaubb" class="w-full px-3 py-2 rounded-xl bg-nexus-bg border border-nexus-border focus:border-purple-500 focus:outline-none text-sm font-mono text-white" />
+            </div>
+
+            <div class="lg:col-span-5 space-y-1.5">
+              <label for="previewMessageInput" class="block text-xs font-medium text-slate-400">Test Chat Message</label>
+              <input id="previewMessageInput" type="text" value="Hello, would you like to give Nexus V2 a try?" class="w-full px-3 py-2 rounded-xl bg-nexus-bg border border-nexus-border focus:border-purple-500 focus:outline-none text-sm font-mono text-white" />
+            </div>
+
+            <div class="lg:col-span-4 space-y-1.5">
+              <span class="block text-xs font-medium text-slate-400">Simulated Player Ranks (Click to toggle)</span>
+              <div id="mockRankChips" class="flex flex-wrap items-center gap-1.5">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. RANK PATTERN TEXT BOX -->
+        <div class="p-5 rounded-2xl bg-nexus-card border border-nexus-border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="patternInput" class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+              <span>Rank Pattern</span>
+            </label>
+            <button type="button" onclick="resetDefaultPreset()" class="px-3 py-1 rounded-lg bg-nexus-elevated hover:bg-purple-600/25 border border-nexus-border hover:border-purple-500/40 text-xs font-medium text-slate-300 hover:text-white transition-colors">
+              Reset Preset
+            </button>
+          </div>
+
+          <input id="patternInput" type="text" spellcheck="false" autocomplete="off" class="w-full px-4 py-3 rounded-xl bg-nexus-bg border border-nexus-border focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none font-mono text-sm sm:text-base text-purple-100" />
+        </div>
+
+        <!-- 3. COLOR & FORMATTING SELECTION -->
+        <div class="p-5 rounded-2xl bg-nexus-card border border-nexus-border space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">Bedrock Formatting Codes</h3>
+              <p class="text-xs text-slate-400">Click any color or style button to insert its <code class="text-purple-300 font-mono">§</code> code at your active input cursor.</p>
+            </div>
+            <span id="activeTargetIndicator" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-nexus-bg border border-nexus-border text-slate-400">
+              Target: Rank Pattern
+            </span>
+          </div>
+
+          <!-- Color & Style Buttons Grid -->
+          <div id="colorButtonsGrid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-11 gap-2">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Full-Width Copy Section Sign Button Directly Below Color Buttons -->
+          <button type="button" id="copySectionSignBtn" onclick="handleCopySectionSign()" class="w-full py-3 px-4 rounded-xl bg-nexus-elevated hover:bg-purple-600/25 border border-nexus-border hover:border-purple-500/50 text-sm font-semibold text-white flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.995]">
+            <span class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/30 font-mono text-purple-300 font-bold">§</span>
+            <span id="copySectionSignLabel">Copy Section Sign ( § )</span>
+          </button>
+        </div>
+
+        <!-- 4. SETTINGS PART -->
+        <div class="p-5 rounded-2xl bg-nexus-card border border-nexus-border space-y-5">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+            <span>Settings</span>
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Default Rank Input -->
+            <div class="space-y-1.5">
+              <label for="defaultRankInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Default Rank</label>
+              <input id="defaultRankInput" type="text" placeholder="Member" class="w-full px-4 py-2.5 rounded-xl bg-nexus-bg border border-nexus-border focus:border-purple-500 focus:outline-none font-mono text-sm text-white" />
+              <p class="text-[11px] text-slate-500">Displayed when a player has no rank tags assigned.</p>
+            </div>
+
+            <!-- Splitter Input -->
+            <div class="space-y-1.5">
+              <label for="splitterInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Splitter (Separator Between Multiple Ranks)</label>
+              <input id="splitterInput" type="text" placeholder="§d,§r" class="w-full px-4 py-2.5 rounded-xl bg-nexus-bg border border-nexus-border focus:border-purple-500 focus:outline-none font-mono text-sm text-white" />
+              <p class="text-[11px] text-slate-500">Inserted between ranks when multiple ranks are enabled (can be empty).</p>
+            </div>
+          </div>
+
+          <!-- Longer Toggle Box: Support Multiple Ranks [ ✓ / ✕ ] + Animated Slider -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-nexus-bg border border-nexus-border space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="text-sm font-bold text-white">Support Multiple Ranks</div>
+                <p class="text-xs text-slate-400">Allow players with multiple rank tags to display more than their single highest-weight rank.</p>
+              </div>
+
+              <!-- Interactive [ ✓ ] / [ ✕ ] Toggle Button -->
+              <button type="button" id="multiRankToggleBtn" onclick="toggleMultipleRanks()" class="self-start sm:self-auto inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl font-mono text-sm font-bold border transition-all duration-200 bg-emerald-500/15 border-emerald-500/40 text-emerald-300">
+                <span id="multiRankToggleSymbol">[ ✓ ]</span>
+                <span id="multiRankToggleText" class="font-sans text-xs uppercase tracking-wider">Enabled</span>
+              </button>
+            </div>
+
+            <!-- Animated Max Support Rank Slider (0 -> 1..10 -> *) -->
+            <div class="pt-2 border-t border-nexus-border/70 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="maxRanksSlider" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Max Support Rank</label>
+                <span id="maxRanksBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-purple-500/20 border border-purple-500/40 text-purple-200 transition-all duration-200">
+                  * (Infinite Ranks)
+                </span>
+              </div>
+
+              <div class="px-1">
+                <input id="maxRanksSlider" type="range" min="0" max="11" step="1" value="11" class="nexus-slider" />
+              </div>
+
+              <!-- Tick Labels from 0 (Single Rank Only) through 1-10 to * (Infinity) -->
+              <div class="grid grid-cols-12 text-center font-mono text-[11px] text-slate-400 select-none">
+                <span data-step="0" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(0)" title="Single rank only (0)">0</span>
+                <span data-step="1" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(1)">1</span>
+                <span data-step="2" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(2)">2</span>
+                <span data-step="3" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(3)">3</span>
+                <span data-step="4" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(4)">4</span>
+                <span data-step="5" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(5)">5</span>
+                <span data-step="6" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(6)">6</span>
+                <span data-step="7" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(7)">7</span>
+                <span data-step="8" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(8)">8</span>
+                <span data-step="9" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(9)">9</span>
+                <span data-step="10" class="slider-step-label cursor-pointer hover:text-white" onclick="setSliderIndex(10)">10</span>
+                <span data-step="11" class="slider-step-label cursor-pointer hover:text-white font-bold text-purple-300" onclick="setSliderIndex(11)" title="Infinite (*)">*</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. CURRENT COMPONENT -->
+        <div class="p-5 rounded-2xl bg-nexus-card border border-nexus-border space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                <span>Current Component</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Reorder, delete, or customize each piece of your chat layout and add scoreboard notes for shared links.
+              </p>
+            </div>
+
+            <!-- Beginner-Friendly Quick Add Component Buttons -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="addComponent('rank')" class="px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-xs font-semibold text-purple-200 transition-colors">
+                + Rank
+              </button>
+              <button type="button" onclick="addComponent('scoreboard')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-semibold text-emerald-200 transition-colors">
+                + Scoreboard
+              </button>
+              <button type="button" onclick="addComponent('player')" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-xs font-semibold text-sky-200 transition-colors">
+                + Player
+              </button>
+              <button type="button" onclick="addComponent('message')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-semibold text-amber-200 transition-colors">
+                + Message
+              </button>
+              <button type="button" onclick="addComponent('text')" class="px-3 py-1.5 rounded-lg bg-nexus-elevated hover:bg-slate-700/60 border border-nexus-border text-xs font-semibold text-slate-200 transition-colors">
+                + Text
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Component Cards List -->
+          <div id="componentsList" class="space-y-2.5">
+            <!-- Rendered dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- 6. SHARE LINK & EXPORT ACTION BAR -->
+        <div class="p-5 rounded-2xl bg-nexus-card border border-nexus-border space-y-4">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <!-- Share Link Button -->
+            <button type="button" onclick="handleShareLink()" class="flex-1 inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-nexus-elevated hover:bg-purple-600/25 border border-nexus-border hover:border-purple-500/50 text-white font-semibold text-sm transition-all duration-200">
+              <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+              </svg>
+              <span>Share Link</span>
+            </button>
+
+            <!-- Export Button -->
+            <button type="button" onclick="handleExportCommand()" class="flex-1 inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-r from-nexus-violet to-nexus-purple hover:from-purple-600 hover:to-purple-500 text-white font-semibold text-sm shadow-lg shadow-purple-950/50 transition-all duration-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span>Export</span>
+            </button>
+          </div>
+
+          <!-- Export / Share Status Banner -->
+          <div id="actionStatusBanner" class="hidden p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-sm flex items-start gap-3">
+            <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div class="space-y-1 min-w-0 flex-1">
+              <p id="actionStatusTitle" class="font-semibold text-white">Copied! Send the message in your clipboard in-game to apply the rank pattern you have got!</p>
+              <p id="actionStatusSub" class="font-mono text-xs text-emerald-300/90 break-all"></p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & MINECRAFT BEDROCK FORMATTING DEFINITIONS
+    // =========================================================================
+    const SLIDER_STEPS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '*'];
+
+    // Default Preset: *+!§d,§r+!Member+!§7[{#$}§7] §a[Level ^${level}] §r{>>}: {**}
+    const DEFAULT_MAX_RANKS = '*';
+    const DEFAULT_SPLITTER = '§d,§r';
+    const DEFAULT_RANK_NAME = 'Member';
+    const DEFAULT_TEMPLATE = '§7[{#$}§7] §a[Level ^$' + '{level}] §r{>>}: {**}';
+    const DEFAULT_COMMENTS = {
+      level: 'Player level scoreboard.'
+    };
+
+    const MC_CODES = [
+      { code: '§0', label: 'Black', hex: '#000000', type: 'color' },
+      { code: '§1', label: 'Dark Blue', hex: '#0000AA', type: 'color' },
+      { code: '§2', label: 'Dark Green', hex: '#00AA00', type: 'color' },
+      { code: '§3', label: 'Dark Aqua', hex: '#00AAAA', type: 'color' },
+      { code: '§4', label: 'Dark Red', hex: '#AA0000', type: 'color' },
+      { code: '§5', label: 'Dark Purple', hex: '#AA00AA', type: 'color' },
+      { code: '§6', label: 'Gold', hex: '#FFAA00', type: 'color' },
+      { code: '§7', label: 'Gray', hex: '#AAAAAA', type: 'color' },
+      { code: '§8', label: 'Dark Gray', hex: '#555555', type: 'color' },
+      { code: '§9', label: 'Blue', hex: '#5555FF', type: 'color' },
+      { code: '§a', label: 'Green', hex: '#55FF55', type: 'color' },
+      { code: '§b', label: 'Aqua', hex: '#55FFFF', type: 'color' },
+      { code: '§c', label: 'Red', hex: '#FF5555', type: 'color' },
+      { code: '§d', label: 'Light Purple', hex: '#FF55FF', type: 'color' },
+      { code: '§e', label: 'Yellow', hex: '#FFFF55', type: 'color' },
+      { code: '§f', label: 'White', hex: '#FFFFFF', type: 'color' },
+      { code: '§g', label: 'Minecoin Gold', hex: '#DDD605', type: 'color' },
+      { code: '§l', label: 'Bold', hex: '#e2e8f0', type: 'style' },
+      { code: '§o', label: 'Italic', hex: '#e2e8f0', type: 'style' },
+      { code: '§k', label: 'Obfuscated', hex: '#c084fc', type: 'style' },
+      { code: '§r', label: 'Reset', hex: '#94a3b8', type: 'style' }
+    ];
+
+    const MC_COLOR_LOOKUP = {};
+    MC_CODES.forEach(function (item) {
+      if (item.type === 'color') {
+        MC_COLOR_LOOKUP[item.code.slice(1).toLowerCase()] = item.hex;
+      }
+    });
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      currentPage: 'main',
+      maxRanks: DEFAULT_MAX_RANKS,
+      lastNonZeroMaxRanks: '*',
+      splitter: DEFAULT_SPLITTER,
+      defaultRank: DEFAULT_RANK_NAME,
+      template: DEFAULT_TEMPLATE,
+      scoreboardComments: Object.assign({}, DEFAULT_COMMENTS),
+      previewPlayer: 'jasonlaubb',
+      previewMessage: 'Hello, would you like to give Nexus V2 a try?',
+      mockRanks: [
+        { id: 'owner', label: 'Owner', formatted: '§cOwner', active: true },
+        { id: 'admin', label: 'Admin', formatted: '§4Admin', active: false },
+        { id: 'mvp', label: 'MVP', formatted: '§bMVP', active: true },
+        { id: 'vip', label: 'VIP', formatted: '§gVIP', active: false },
+        { id: 'newbie', label: 'Newbie', formatted: '§aNewbie', active: false }
+      ],
+      liveScores: {
+        level: 428
+      }
+    };
+
+    let lastFocusedInput = null;
+
+    // =========================================================================
+    // 3. CLIPBOARD & TOAST NOTIFICATION HELPERS
+    // =========================================================================
+    function copyToClipboard(text) {
+      return new Promise(function (resolve) {
+        function fallbackCopy() {
+          try {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-9999px';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            textarea.setSelectionRange(0, textarea.value.length);
+            const ok = document.execCommand('copy');
+            document.body.removeChild(textarea);
+            resolve(Boolean(ok));
+          } catch (err) {
+            resolve(false);
+          }
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            resolve(true);
+          }).catch(function () {
+            fallbackCopy();
+          });
+        } else {
+          fallbackCopy();
+        }
+      });
+    }
+
+    function showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      const isSuccess = type !== 'info';
+      toast.className = 'pointer-events-auto px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 ' +
+        (isSuccess
+          ? 'bg-[#171728]/95 border-emerald-500/45 text-emerald-100'
+          : 'bg-[#171728]/95 border-purple-500/45 text-purple-100');
+
+      const dot = document.createElement('span');
+      dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (isSuccess ? 'bg-emerald-400' : 'bg-purple-400');
+
+      const span = document.createElement('span');
+      span.textContent = message;
+
+      toast.appendChild(dot);
+      toast.appendChild(span);
+      container.appendChild(toast);
+
+      setTimeout(function () {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(function () {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 280);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & SIDEBAR CONTROLS
+    // =========================================================================
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('leftSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!sidebar || !backdrop) return;
+
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function switchPage(page) {
+      state.currentPage = page;
+      const mainView = document.getElementById('mainPageView');
+      const makerView = document.getElementById('rankMakerView');
+      const navMain = document.getElementById('navMainPage');
+      const navMaker = document.getElementById('navRankMaker');
+      const breadcrumb = document.getElementById('headerBreadcrumbCurrent');
+
+      const activeClasses = ['bg-purple-600/20', 'text-white', 'border-purple-500/40', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-300', 'hover:text-white', 'hover:bg-nexus-elevated', 'border-transparent'];
+
+      if (page === 'maker') {
+        mainView.classList.add('hidden');
+        makerView.classList.remove('hidden');
+        breadcrumb.textContent = 'Rank Maker';
+
+        navMaker.classList.remove.apply(navMaker.classList, inactiveClasses);
+        navMaker.classList.add.apply(navMaker.classList, activeClasses);
+        navMain.classList.remove.apply(navMain.classList, activeClasses);
+        navMain.classList.add.apply(navMain.classList, inactiveClasses);
+
+        renderLivePreview();
+      } else {
+        makerView.classList.add('hidden');
+        mainView.classList.remove('hidden');
+        breadcrumb.textContent = 'Main Page';
+
+        navMain.classList.remove.apply(navMain.classList, inactiveClasses);
+        navMain.classList.add.apply(navMain.classList, activeClasses);
+        navMaker.classList.remove.apply(navMaker.classList, activeClasses);
+        navMaker.classList.add.apply(navMaker.classList, inactiveClasses);
+      }
+
+      toggleMobileSidebar(false);
+    }
+
+    // =========================================================================
+    // 5. PATTERN SERIALIZATION & TEMPLATE COMPONENT PARSING
+    // =========================================================================
+    function getFullPattern() {
+      return state.maxRanks + '+!' + state.splitter + '+!' + state.defaultRank + '+!' + state.template;
+    }
+
+    function parseFullPatternString(rawPattern) {
+      const parts = String(rawPattern).split('+!');
+      const rawMax = (parts[0] || '').trim();
+      if (SLIDER_STEPS.indexOf(rawMax) !== -1) {
+        state.maxRanks = rawMax;
+        if (rawMax !== '0') {
+          state.lastNonZeroMaxRanks = rawMax;
+        }
+      } else if (rawMax === '') {
+        state.maxRanks = '0';
+      } else {
+        const num = parseInt(rawMax, 10);
+        if (!Number.isNaN(num)) {
+          const clamped = Math.max(0, Math.min(10, num));
+          state.maxRanks = String(clamped);
+          if (clamped > 0) state.lastNonZeroMaxRanks = String(clamped);
+        }
+      }
+
+      state.splitter = parts.length >= 2 ? parts[1] : '';
+      state.defaultRank = parts.length >= 3 ? parts[2] : '';
+      state.template = parts.length >= 4 ? parts.slice(3).join('+!') : '';
+    }
+
+    function parseTemplateToComponents(templateStr) {
+      const components = [];
+      // Matches {#$} | {>>} | {**} | ^${scoreboardId} | {^${scoreboardId}}
+      const tokenRegex = /(\{#\$\}|\{>>\}|\{\*\*\}|\{?\^\$\{([^}]+)\}\}?)/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(templateStr)) !== null) {
+        if (match.index > lastIndex) {
+          components.push({
+            type: 'text',
+            value: templateStr.slice(lastIndex, match.index)
+          });
+        }
+
+        const fullToken = match[1];
+        if (fullToken === '{#$}') {
+          components.push({ type: 'rank' });
+        } else if (fullToken === '{>>}') {
+          components.push({ type: 'player' });
+        } else if (fullToken === '{**}') {
+          components.push({ type: 'message' });
+        } else {
+          const sbId = (match[2] || 'level').trim();
+          components.push({ type: 'scoreboard', id: sbId });
+        }
+
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < templateStr.length) {
+        components.push({
+          type: 'text',
+          value: templateStr.slice(lastIndex)
+        });
+      }
+
+      return components;
+    }
+
+    function serializeComponentsToTemplate(components) {
+      return components.map(function (comp) {
+        if (comp.type === 'text') return comp.value || '';
+        if (comp.type === 'rank') return '{#$}';
+        if (comp.type === 'player') return '{>>}';
+        if (comp.type === 'message') return '{**}';
+        if (comp.type === 'scoreboard') {
+          const cleanId = (comp.id || 'score').trim() || 'score';
+          return '^$' + '{' + cleanId + '}';
+        }
+        return '';
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. UI SYNCHRONIZATION & RENDERING
+    // =========================================================================
+    function syncAllUI(options) {
+      const opts = options || {};
+
+      if (!opts.skipPatternInput) {
+        const patternInput = document.getElementById('patternInput');
+        if (patternInput) patternInput.value = getFullPattern();
+      }
+
+      if (!opts.skipSettingsInputs) {
+        const defaultRankInput = document.getElementById('defaultRankInput');
+        const splitterInput = document.getElementById('splitterInput');
+        if (defaultRankInput) defaultRankInput.value = state.defaultRank;
+        if (splitterInput) splitterInput.value = state.splitter;
+      }
+
+      updateMultiRankControls();
+
+      if (!opts.skipComponents) {
+        renderComponentManager();
+      }
+
+      renderLivePreview();
+    }
+
+    function updateMultiRankControls() {
+      const isEnabled = state.maxRanks !== '0';
+      const toggleBtn = document.getElementById('multiRankToggleBtn');
+      const toggleSymbol = document.getElementById('multiRankToggleSymbol');
+      const toggleText = document.getElementById('multiRankToggleText');
+      const slider = document.getElementById('maxRanksSlider');
+      const badge = document.getElementById('maxRanksBadge');
+
+      if (toggleBtn && toggleSymbol && toggleText) {
+        if (isEnabled) {
+          toggleBtn.className = 'self-start sm:self-auto inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl font-mono text-sm font-bold border transition-all duration-200 bg-emerald-500/15 border-emerald-500/40 text-emerald-300 shadow-sm shadow-emerald-950/40';
+          toggleSymbol.textContent = '[ ✓ ]';
+          toggleText.textContent = 'Enabled';
+        } else {
+          toggleBtn.className = 'self-start sm:self-auto inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl font-mono text-sm font-bold border transition-all duration-200 bg-rose-500/15 border-rose-500/40 text-rose-300';
+          toggleSymbol.textContent = '[ ✕ ]';
+          toggleText.textContent = 'Disabled';
+        }
+      }
+
+      const idx = Math.max(0, SLIDER_STEPS.indexOf(state.maxRanks));
+      if (slider) {
+        slider.value = String(idx);
+        const pct = (idx / (SLIDER_STEPS.length - 1)) * 100;
+        slider.style.background = 'linear-gradient(90deg, #8b5cf6 ' + pct + '%, #23233b ' + pct + '%)';
+      }
+
+      if (badge) {
+        if (state.maxRanks === '0') {
+          badge.textContent = '0 (Single Rank Only)';
+        } else if (state.maxRanks === '*') {
+          badge.textContent = '* (Infinite Ranks)';
+        } else if (state.maxRanks === '1') {
+          badge.textContent = '1 Rank Max';
+        } else {
+          badge.textContent = state.maxRanks + ' Ranks Max';
+        }
+      }
+
+      document.querySelectorAll('.slider-step-label').forEach(function (el) {
+        const stepIdx = Number(el.getAttribute('data-step'));
+        if (stepIdx === idx) {
+          el.classList.add('text-purple-300', 'font-bold', 'scale-110');
+          el.classList.remove('text-slate-400');
+        } else {
+          el.classList.remove('text-purple-300', 'font-bold', 'scale-110');
+          el.classList.add('text-slate-400');
+        }
+      });
+    }
+
+    function toggleMultipleRanks() {
+      if (state.maxRanks === '0') {
+        state.maxRanks = state.lastNonZeroMaxRanks && state.lastNonZeroMaxRanks !== '0'
+          ? state.lastNonZeroMaxRanks
+          : '*';
+      } else {
+        state.lastNonZeroMaxRanks = state.maxRanks;
+        state.maxRanks = '0';
+      }
+      syncAllUI();
+    }
+
+    function setSliderIndex(idx) {
+      const clamped = Math.max(0, Math.min(SLIDER_STEPS.length - 1, idx));
+      const val = SLIDER_STEPS[clamped];
+      state.maxRanks = val;
+      if (val !== '0') {
+        state.lastNonZeroMaxRanks = val;
+      }
+      syncAllUI();
+    }
+
+    // =========================================================================
+    // 7. COLOR PICKER & SECTION SIGN COPY
+    // =========================================================================
+    function renderColorButtons() {
+      const grid = document.getElementById('colorButtonsGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      MC_CODES.forEach(function (item) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = item.code + ' — ' + item.label;
+        btn.className = 'group flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-nexus-bg hover:bg-nexus-elevated border border-nexus-border hover:border-purple-500/50 transition-all duration-150 active:scale-95';
+
+        const swatch = document.createElement('span');
+        if (item.type === 'color') {
+          swatch.className = 'w-3.5 h-3.5 rounded-md border border-white/25 shrink-0 shadow-xs';
+          swatch.style.backgroundColor = item.hex;
+        } else {
+          swatch.className = 'w-3.5 h-3.5 rounded-md bg-purple-500/20 border border-purple-400/35 text-[9px] font-bold text-purple-200 flex items-center justify-center shrink-0';
+          swatch.textContent = item.code.slice(1).toUpperCase();
+        }
+
+        const label = document.createElement('span');
+        label.className = 'font-mono text-xs font-semibold text-slate-200 group-hover:text-white';
+        label.textContent = item.code;
+
+        btn.appendChild(swatch);
+        btn.appendChild(label);
+
+        btn.addEventListener('click', function () {
+          insertCodeAtCursor(item.code);
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function registerFocusableInput(el, friendlyName) {
+      if (!el) return;
+      const updateTarget = function () {
+        lastFocusedInput = el;
+        const indicator = document.getElementById('activeTargetIndicator');
+        if (indicator) {
+          indicator.textContent = 'Target: ' + friendlyName;
+        }
+      };
+      el.addEventListener('focus', updateTarget);
+      el.addEventListener('click', updateTarget);
+    }
+
+    function insertCodeAtCursor(code) {
+      let target = lastFocusedInput;
+      if (!target || !document.body.contains(target)) {
+        target = document.getElementById('patternInput');
+      }
+      if (!target) return;
+
+      const start = typeof target.selectionStart === 'number' ? target.selectionStart : target.value.length;
+      const end = typeof target.selectionEnd === 'number' ? target.selectionEnd : target.value.length;
+      const before = target.value.slice(0, start);
+      const after = target.value.slice(end);
+
+      target.value = before + code + after;
+      target.focus();
+      const nextPos = start + code.length;
+      target.setSelectionRange(nextPos, nextPos);
+
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function handleCopySectionSign() {
+      copyToClipboard('§').then(function (ok) {
+        const label = document.getElementById('copySectionSignLabel');
+        if (label) {
+          label.textContent = ok ? 'Copied § to Clipboard!' : 'Section Sign: §';
+          setTimeout(function () {
+            label.textContent = 'Copy Section Sign ( § )';
+          }, 1800);
+        }
+        showToast(ok ? 'Copied Section Sign ( § ) to clipboard!' : 'Could not auto-copy — use § directly.', ok ? 'success' : 'info');
+      });
+    }
+
+    // =========================================================================
+    // 8. CURRENT COMPONENT
+    // =========================================================================
+    function renderComponentManager() {
+      const container = document.getElementById('componentsList');
+      if (!container) return;
+
+      const components = parseTemplateToComponents(state.template);
+      container.innerHTML = '';
+
+      if (components.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'p-6 rounded-xl bg-nexus-bg border border-dashed border-nexus-border text-center text-xs text-slate-400';
+        empty.textContent = 'No components added yet. Use the "+ Rank", "+ Scoreboard", "+ Player", "+ Message", or "+ Text" buttons above to build your chat layout.';
+        container.appendChild(empty);
+        return;
+      }
+
+      components.forEach(function (comp, index) {
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-xl bg-nexus-bg border border-nexus-border hover:border-purple-500/35 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-3';
+
+        const leftWrap = document.createElement('div');
+        leftWrap.className = 'flex-1 flex flex-col sm:flex-row sm:items-center gap-2.5 min-w-0';
+
+        if (comp.type === 'text') {
+          const badge = document.createElement('span');
+          badge.className = 'self-start sm:self-auto shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200';
+          badge.textContent = 'Text';
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = comp.value;
+          input.placeholder = 'Literal text or § color codes...';
+          input.className = 'flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-nexus-card border border-nexus-border focus:border-purple-500 focus:outline-none font-mono text-xs sm:text-sm text-white';
+          registerFocusableInput(input, 'Text Component #' + (index + 1));
+
+          input.addEventListener('input', function () {
+            components[index].value = input.value;
+            state.template = serializeComponentsToTemplate(components);
+            syncAllUI({ skipComponents: true });
+          });
+
+          leftWrap.appendChild(badge);
+          leftWrap.appendChild(input);
+        } else if (comp.type === 'rank') {
+          const badge = document.createElement('span');
+          badge.className = 'self-start sm:self-auto shrink-0 px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-xs font-bold text-purple-200';
+          badge.textContent = 'Rank';
+
+          const desc = document.createElement('span');
+          desc.className = 'text-xs sm:text-sm text-slate-300';
+          desc.textContent = 'Player Rank (highest weight, or Default Rank fallback)';
+
+          leftWrap.appendChild(badge);
+          leftWrap.appendChild(desc);
+        } else if (comp.type === 'player') {
+          const badge = document.createElement('span');
+          badge.className = 'self-start sm:self-auto shrink-0 px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-xs font-bold text-sky-200';
+          badge.textContent = 'Player';
+
+          const desc = document.createElement('span');
+          desc.className = 'text-xs sm:text-sm text-slate-300';
+          desc.textContent = 'Player Name';
+
+          leftWrap.appendChild(badge);
+          leftWrap.appendChild(desc);
+        } else if (comp.type === 'message') {
+          const badge = document.createElement('span');
+          badge.className = 'self-start sm:self-auto shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-200';
+          badge.textContent = 'Message';
+
+          const desc = document.createElement('span');
+          desc.className = 'text-xs sm:text-sm text-slate-300';
+          desc.textContent = 'Chat Message';
+
+          leftWrap.appendChild(badge);
+          leftWrap.appendChild(desc);
+        } else if (comp.type === 'scoreboard') {
+          const badge = document.createElement('span');
+          badge.className = 'self-start sm:self-auto shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-xs font-bold text-emerald-200';
+          badge.textContent = 'Scoreboard';
+
+          const fieldsGrid = document.createElement('div');
+          fieldsGrid.className = 'flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0';
+
+          // Scoreboard ID Input
+          const idWrap = document.createElement('div');
+          idWrap.className = 'flex items-center gap-1.5 bg-nexus-card border border-nexus-border focus-within:border-emerald-500 rounded-lg px-2.5 py-1';
+          const idLbl = document.createElement('span');
+          idLbl.className = 'text-[11px] font-semibold text-slate-400 shrink-0';
+          idLbl.textContent = 'ID:';
+          const idInput = document.createElement('input');
+          idInput.type = 'text';
+          idInput.value = comp.id;
+          idInput.placeholder = 'level';
+          idInput.className = 'w-full min-w-0 bg-transparent focus:outline-none font-mono text-xs text-emerald-200';
+          registerFocusableInput(idInput, 'Scoreboard ID');
+
+          idInput.addEventListener('input', function () {
+            const oldId = components[index].id;
+            const newId = idInput.value.trim() || 'score';
+            components[index].id = newId;
+
+            if (oldId && oldId !== newId && Object.prototype.hasOwnProperty.call(state.scoreboardComments, oldId)) {
+              state.scoreboardComments[newId] = state.scoreboardComments[oldId];
+              delete state.scoreboardComments[oldId];
+            }
+            if (typeof state.liveScores[newId] !== 'number') {
+              state.liveScores[newId] = Math.floor(Math.random() * 900) + 100;
+            }
+
+            state.template = serializeComponentsToTemplate(components);
+            syncAllUI({ skipComponents: true });
+          });
+
+          idWrap.appendChild(idLbl);
+          idWrap.appendChild(idInput);
+
+          // Scoreboard Comment Input (Saved when sharing by link)
+          const commentWrap = document.createElement('div');
+          commentWrap.className = 'flex items-center gap-1.5 bg-nexus-card border border-nexus-border focus-within:border-purple-500 rounded-lg px-2.5 py-1';
+          const commentLbl = document.createElement('span');
+          commentLbl.className = 'text-[11px] font-semibold text-slate-400 shrink-0';
+          commentLbl.textContent = 'Comment:';
+          const commentInput = document.createElement('input');
+          commentInput.type = 'text';
+          commentInput.value = state.scoreboardComments[comp.id] || '';
+          commentInput.placeholder = 'Add note for shared link...';
+          commentInput.className = 'w-full min-w-0 bg-transparent focus:outline-none text-xs text-slate-200';
+
+          commentInput.addEventListener('input', function () {
+            const currentId = components[index].id || 'score';
+            state.scoreboardComments[currentId] = commentInput.value;
+          });
+
+          commentWrap.appendChild(commentLbl);
+          commentWrap.appendChild(commentInput);
+
+          fieldsGrid.appendChild(idWrap);
+          fieldsGrid.appendChild(commentWrap);
+
+          leftWrap.appendChild(badge);
+          leftWrap.appendChild(fieldsGrid);
+        }
+
+        // Right Action Buttons (Move Up, Move Down, Delete)
+        const actionsWrap = document.createElement('div');
+        actionsWrap.className = 'flex items-center justify-end gap-1.5 shrink-0';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.title = 'Move Up';
+        upBtn.disabled = index === 0;
+        upBtn.className = 'p-1.5 rounded-lg bg-nexus-card border border-nexus-border text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors';
+        upBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>';
+        upBtn.addEventListener('click', function () {
+          if (index <= 0) return;
+          const temp = components[index - 1];
+          components[index - 1] = components[index];
+          components[index] = temp;
+          state.template = serializeComponentsToTemplate(components);
+          syncAllUI();
+        });
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.title = 'Move Down';
+        downBtn.disabled = index === components.length - 1;
+        downBtn.className = 'p-1.5 rounded-lg bg-nexus-card border border-nexus-border text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors';
+        downBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>';
+        downBtn.addEventListener('click', function () {
+          if (index >= components.length - 1) return;
+          const temp = components[index + 1];
+          components[index + 1] = components[index];
+          components[index] = temp;
+          state.template = serializeComponentsToTemplate(components);
+          syncAllUI();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-300 transition-colors';
+        delBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg><span>Delete</span>';
+        delBtn.addEventListener('click', function () {
+          components.splice(index, 1);
+          state.template = serializeComponentsToTemplate(components);
+          syncAllUI();
+        });
+
+        actionsWrap.appendChild(upBtn);
+        actionsWrap.appendChild(downBtn);
+        actionsWrap.appendChild(delBtn);
+
+        row.appendChild(leftWrap);
+        row.appendChild(actionsWrap);
+        container.appendChild(row);
+      });
+    }
+
+    function addComponent(type) {
+      const components = parseTemplateToComponents(state.template);
+      if (type === 'rank') {
+        components.push({ type: 'rank' });
+      } else if (type === 'player') {
+        components.push({ type: 'player' });
+      } else if (type === 'message') {
+        components.push({ type: 'message' });
+      } else if (type === 'scoreboard') {
+        const baseName = 'score';
+        let candidate = baseName;
+        let counter = 1;
+        const existingIds = components
+          .filter(function (c) { return c.type === 'scoreboard'; })
+          .map(function (c) { return c.id; });
+        while (existingIds.indexOf(candidate) !== -1) {
+          counter += 1;
+          candidate = baseName + counter;
+        }
+        state.liveScores[candidate] = Math.floor(Math.random() * 900) + 100;
+        if (!state.scoreboardComments[candidate]) {
+          state.scoreboardComments[candidate] = '';
+        }
+        components.push({ type: 'scoreboard', id: candidate });
+      } else {
+        components.push({ type: 'text', value: ' §7' });
+      }
+
+      state.template = serializeComponentsToTemplate(components);
+      syncAllUI();
+    }
+
+    // =========================================================================
+    // 9. LIVE MINECRAFT CHAT PREVIEW & SCOREBOARD TICKER (0.4s)
+    // =========================================================================
+    function renderMockRankChips() {
+      const container = document.getElementById('mockRankChips');
+      if (!container) return;
+      container.innerHTML = '';
+
+      state.mockRanks.forEach(function (rank) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-semibold border transition-all ' +
+          (rank.active
+            ? 'bg-purple-600/25 border-purple-500/50 text-white'
+            : 'bg-nexus-bg border-nexus-border text-slate-500 hover:text-slate-300');
+        btn.textContent = rank.label + (rank.active ? ' ✓' : '');
+        btn.addEventListener('click', function () {
+          rank.active = !rank.active;
+          renderMockRankChips();
+          renderLivePreview();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function computeResolvedRankString() {
+      const activeList = state.mockRanks
+        .filter(function (r) { return r.active; })
+        .map(function (r) { return r.formatted; });
+
+      if (activeList.length === 0) {
+        return state.defaultRank;
+      }
+
+      let limit = 1;
+      if (state.maxRanks === '*') {
+        limit = Infinity;
+      } else if (state.maxRanks === '0') {
+        limit = 1;
+      } else {
+        const parsed = parseInt(state.maxRanks, 10);
+        limit = Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
+      }
+
+      return activeList.slice(0, limit).join(state.splitter);
+    }
+
+    function renderFormattedMinecraftText(rawText) {
+      const fragment = document.createDocumentFragment();
+      let currentColor = '#FFFFFF';
+      let isBold = false;
+      let isItalic = false;
+      let isObfuscated = false;
+
+      let buffer = '';
+
+      function flushBuffer() {
+        if (!buffer) return;
+        const span = document.createElement('span');
+        span.style.color = currentColor;
+        if (isBold) span.style.fontWeight = '700';
+        if (isItalic) span.style.fontStyle = 'italic';
+        if (isObfuscated) {
+          span.className = 'mc-obfuscated';
+          span.setAttribute('data-orig-len', String(buffer.length));
+        }
+        span.textContent = buffer;
+        fragment.appendChild(span);
+        buffer = '';
+      }
+
+      let i = 0;
+      while (i < rawText.length) {
+        if (rawText[i] === '§' && i + 1 < rawText.length) {
+          const code = rawText[i + 1].toLowerCase();
+          if (Object.prototype.hasOwnProperty.call(MC_COLOR_LOOKUP, code)) {
+            flushBuffer();
+            currentColor = MC_COLOR_LOOKUP[code];
+            i += 2;
+            continue;
+          } else if (code === 'l') {
+            flushBuffer();
+            isBold = true;
+            i += 2;
+            continue;
+          } else if (code === 'o') {
+            flushBuffer();
+            isItalic = true;
+            i += 2;
+            continue;
+          } else if (code === 'k') {
+            flushBuffer();
+            isObfuscated = true;
+            i += 2;
+            continue;
+          } else if (code === 'r') {
+            flushBuffer();
+            currentColor = '#FFFFFF';
+            isBold = false;
+            isItalic = false;
+            isObfuscated = false;
+            i += 2;
+            continue;
+          }
+        }
+        buffer += rawText[i];
+        i += 1;
+      }
+
+      flushBuffer();
+      return fragment;
+    }
+
+    function renderLivePreview() {
+      const outputEl = document.getElementById('liveChatOutput');
+      if (!outputEl) return;
+
+      const resolvedRank = computeResolvedRankString();
+      const playerName = state.previewPlayer || 'jasonlaubb';
+      const chatMessage = state.previewMessage || 'Hello, would you like to give Nexus V2 a try?';
+
+      // Replace scoreboard placeholders first via function callback
+      let formatted = state.template.replace(/\{?\^\$\{([^}]+)\}\}?/g, function (_, rawId) {
+        const cleanId = rawId.trim();
+        if (typeof state.liveScores[cleanId] !== 'number') {
+          state.liveScores[cleanId] = Math.floor(Math.random() * 900) + 100;
+        }
+        return String(state.liveScores[cleanId]);
+      });
+
+      // Replace rank, player, and message safely via function callbacks
+      formatted = formatted.replace(/\{#\$\}/g, function () {
+        return resolvedRank;
+      });
+      formatted = formatted.replace(/\{>>\}/g, function () {
+        return playerName;
+      });
+      formatted = formatted.replace(/\{\*\*\}/g, function () {
+        return chatMessage;
+      });
+
+      outputEl.innerHTML = '';
+      outputEl.appendChild(renderFormattedMinecraftText(formatted));
+    }
+
+    function startScoreboardTicker() {
+      // Update scoreboard numbers (100-999) every 0.4s (400ms) silently in the background
+      setInterval(function () {
+        const components = parseTemplateToComponents(state.template);
+        let hasScoreboard = false;
+
+        components.forEach(function (comp) {
+          if (comp.type === 'scoreboard' && comp.id) {
+            state.liveScores[comp.id] = Math.floor(Math.random() * 900) + 100;
+            hasScoreboard = true;
+          }
+        });
+
+        if (hasScoreboard) {
+          renderLivePreview();
+        }
+      }, 400);
+
+      // Animate §k obfuscated characters smoothly
+      const glitchChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@%&*';
+      setInterval(function () {
+        const nodes = document.querySelectorAll('.mc-obfuscated');
+        nodes.forEach(function (node) {
+          const len = Number(node.getAttribute('data-orig-len')) || node.textContent.length || 3;
+          let scrambled = '';
+          for (let j = 0; j < len; j += 1) {
+            scrambled += glitchChars.charAt(Math.floor(Math.random() * glitchChars.length));
+          }
+          node.textContent = scrambled;
+        });
+      }, 80);
+    }
+
+    // =========================================================================
+    // 10. SHARE LINK (?s=... & HASH FALLBACK) & EXPORT COMMAND
+    // =========================================================================
+    function encodeStateToUrlSafeBase64(obj) {
+      const json = JSON.stringify(obj);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeUrlSafeBase64ToState(token) {
+      let b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4 !== 0) {
+        b64 += '=';
+      }
+      const json = decodeURIComponent(escape(atob(b64)));
+      return JSON.parse(json);
+    }
+
+    function showActionBanner(titleText, subText) {
+      const banner = document.getElementById('actionStatusBanner');
+      const titleEl = document.getElementById('actionStatusTitle');
+      const subEl = document.getElementById('actionStatusSub');
+      if (!banner || !titleEl || !subEl) return;
+
+      titleEl.textContent = titleText;
+      subEl.textContent = subText;
+      banner.classList.remove('hidden');
+    }
+
+    function handleShareLink() {
+      const payload = {
+        p: getFullPattern(),
+        c: state.scoreboardComments
+      };
+
+      try {
+        const encoded = encodeStateToUrlSafeBase64(payload);
+        const urlObj = new URL(window.location.href);
+        urlObj.searchParams.set('s', encoded);
+        urlObj.hash = '';
+        const shareUrl = urlObj.toString();
+
+        if (window.history && typeof window.history.replaceState === 'function') {
+          try {
+            window.history.replaceState(null, '', '?s=' + encoded);
+          } catch (historyErr) {
+            window.location.hash = 's=' + encoded;
+          }
+        }
+
+        copyToClipboard(shareUrl).then(function (ok) {
+          showActionBanner(
+            ok
+              ? 'Share link copied to your clipboard!'
+              : 'Share link generated in your browser URL bar!',
+            shareUrl
+          );
+          showToast(ok ? 'Share link copied to clipboard!' : 'Share URL updated in address bar.', ok ? 'success' : 'info');
+        });
+      } catch (err) {
+        showToast('Unable to encode share link.', 'info');
+      }
+    }
+
+    function handleExportCommand() {
+      const commandText = 'chatrank.import ' + getFullPattern();
+      copyToClipboard(commandText).then(function (ok) {
+        showActionBanner(
+          'Copied! Send the message in your clipboard in-game to apply the rank pattern you have got!',
+          commandText
+        );
+        showToast(
+          ok
+            ? 'Copied! Send the message in your clipboard in-game to apply the rank pattern you have got!'
+            : 'Copy the command shown below and send it in-game.',
+          ok ? 'success' : 'info'
+        );
+      });
+    }
+
+    function restoreFromUrl() {
+      let token = '';
+      try {
+        const params = new URLSearchParams(window.location.search);
+        token = params.get('s') || '';
+      } catch (err) {
+        token = '';
+      }
+
+      if (!token) {
+        const hash = window.location.hash || '';
+        if (hash.startsWith('#s=')) {
+          token = hash.slice(3);
+        } else if (hash.startsWith('#data=')) {
+          token = hash.slice(6);
+        }
+      }
+
+      if (!token) return false;
+
+      try {
+        const decoded = decodeUrlSafeBase64ToState(token);
+        if (decoded && typeof decoded.p === 'string') {
+          parseFullPatternString(decoded.p);
+          if (decoded.c && typeof decoded.c === 'object') {
+            state.scoreboardComments = Object.assign({}, decoded.c);
+          }
+          switchPage('maker');
+          syncAllUI();
+          showToast('Restored shared Rank Maker configuration!', 'success');
+          return true;
+        }
+      } catch (err) {
+        // Ignore malformed URL parameter gracefully
+      }
+      return false;
+    }
+
+    function resetDefaultPreset() {
+      state.maxRanks = DEFAULT_MAX_RANKS;
+      state.lastNonZeroMaxRanks = DEFAULT_MAX_RANKS;
+      state.splitter = DEFAULT_SPLITTER;
+      state.defaultRank = DEFAULT_RANK_NAME;
+      state.template = DEFAULT_TEMPLATE;
+      state.scoreboardComments = Object.assign({}, DEFAULT_COMMENTS);
+      syncAllUI();
+      showToast('Restored default Nexus ChatRank preset.', 'info');
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS & BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', function () {
+      const patternInput = document.getElementById('patternInput');
+      const defaultRankInput = document.getElementById('defaultRankInput');
+      const splitterInput = document.getElementById('splitterInput');
+      const maxRanksSlider = document.getElementById('maxRanksSlider');
+      const previewPlayerInput = document.getElementById('previewPlayerInput');
+      const previewMessageInput = document.getElementById('previewMessageInput');
+
+      // Register focusable inputs for cursor-aware § code insertion
+      registerFocusableInput(patternInput, 'Rank Pattern');
+      registerFocusableInput(defaultRankInput, 'Default Rank');
+      registerFocusableInput(splitterInput, 'Splitter');
+      lastFocusedInput = patternInput;
+
+      // Rank pattern input two-way binding
+      if (patternInput) {
+        patternInput.addEventListener('input', function () {
+          parseFullPatternString(patternInput.value);
+          syncAllUI({ skipPatternInput: true });
+        });
+      }
+
+      // Default Rank input binding
+      if (defaultRankInput) {
+        defaultRankInput.addEventListener('input', function () {
+          state.defaultRank = defaultRankInput.value;
+          syncAllUI({ skipSettingsInputs: true, skipComponents: true });
+        });
+      }
+
+      // Splitter input binding
+      if (splitterInput) {
+        splitterInput.addEventListener('input', function () {
+          state.splitter = splitterInput.value;
+          syncAllUI({ skipSettingsInputs: true, skipComponents: true });
+        });
+      }
+
+      // Animated Max Support Rank slider binding
+      if (maxRanksSlider) {
+        maxRanksSlider.addEventListener('input', function () {
+          setSliderIndex(Number(maxRanksSlider.value));
+        });
+      }
+
+      // Preview test player & message inputs
+      if (previewPlayerInput) {
+        previewPlayerInput.addEventListener('input', function () {
+          state.previewPlayer = previewPlayerInput.value;
+          renderLivePreview();
+        });
+      }
+
+      if (previewMessageInput) {
+        previewMessageInput.addEventListener('input', function () {
+          state.previewMessage = previewMessageInput.value;
+          renderLivePreview();
+        });
+      }
+
+      // Render static & initial UI
+      renderColorButtons();
+      renderMockRankChips();
+
+      // Restore shared link state (?s=... or #s=...) if present
+      if (!restoreFromUrl()) {
+        syncAllUI();
+      }
+
+      window.addEventListener('hashchange', function () {
+        restoreFromUrl();
+      });
+
+      // Start 0.4s live scoreboard ticker
+      startScoreboardTicker();
+    });
+  </script>
+</body>
+</html>

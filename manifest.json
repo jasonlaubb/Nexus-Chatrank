@@ -1,0 +1,38 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "§u§lNexus ChatRank V1.0.0",
+		"description": "The easy-setup chatrank solution for your server made by jasonlaubb (dc@uwu_the_great), §benable BETA API§f and start from §a/chatrank_help§f. Join our discord at https://discord.gg/PWCcRZQDPf",
+		"uuid": "35249c8f-fe2c-4707-9f91-4906bce20494",
+		"version": [1, 0, 0],
+		"min_engine_version": [1, 26, 0]
+	},
+	"metadata": {
+		"authors": ["jasonlaubb"],
+		"license": "GPLv3"
+	},
+	"modules": [
+		{
+			"type": "data",
+			"uuid": "aa596ca5-0739-451f-afe4-279cf6ec458b",
+			"version": [1, 0, 0]
+		},
+		{
+			"type": "script",
+			"language": "javascript",
+			"uuid": "38d90bbf-1180-4e5c-878b-8cb1b1e6e09d",
+			"version": [1, 0, 0],
+			"entry": "scripts/index.js"
+		}
+	],
+	"dependencies": [
+		{
+			"module_name": "@minecraft/server",
+			"version": "beta"
+		},
+		{
+			"module_name": "@minecraft/server-ui",
+			"version": "beta"
+		}
+	]
+}
