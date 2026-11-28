@@ -1,4 +1,4 @@
-# Nexus-chatrank
+# Nexus Chatrank
 
 Easy-setup chatrank solution for Minecraft bedrock. Enable Beta API and enjoy the feature.
 
