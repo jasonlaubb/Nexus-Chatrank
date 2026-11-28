@@ -2,6 +2,9 @@
 
 Easy-setup chatrank solution for Minecraft bedrock. Enable Beta API and enjoy the feature.
 
+<img width="1917" height="417" alt="image" src="https://github.com/user-attachments/assets/9884e5eb-87ee-470b-ae46-04f8220c0c4f" />
+
+
 ## Support by Online Rank Maker
 
 This addon is supported by an online rank maker so that you can design visually on the website instead in game!
