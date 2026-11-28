@@ -21,6 +21,10 @@ Paste the message in-game to apply your custom chat rank pattern. It works insta
 
 <img width="797" height="45" alt="image" src="https://github.com/user-attachments/assets/b4f59a4d-c998-4924-ba5a-1ce3f216d678" />
 
+## Fully Slash Command Support
+
+<img width="1917" height="377" alt="image" src="https://github.com/user-attachments/assets/ac7eaa22-25c3-445e-8f53-26df0efe91f3" />
+
 ## In-game UI Panel
 
 You can manage chatrank addon by using /chatrank_help, it provides full guide in-game.
