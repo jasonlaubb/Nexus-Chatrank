@@ -26,6 +26,8 @@ Paste the message in-game to apply your custom chat rank pattern. It works insta
 
 ## Fully Slash Command Support
 
+Support slash command fully even /tag can manage the tag. Let chat rank be part of your server easily!
+
 <img width="1917" height="377" alt="image" src="https://github.com/user-attachments/assets/ac7eaa22-25c3-445e-8f53-26df0efe91f3" />
 
 ## In-game UI Panel
